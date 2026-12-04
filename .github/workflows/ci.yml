@@ -1,0 +1,27 @@
+name: Validate Casks
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  audit:
+    name: Syntax Check Casks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify Ruby syntax and required Cask fields
+        run: |
+          for file in Casks/*.rb; do
+            echo "Checking $file..."
+            ruby -c "$file"
+            grep -q 'version "' "$file"
+            grep -q 'sha256 "' "$file"
+            grep -q 'url "' "$file"
+            grep -q 'app "' "$file"
+            echo "  OK: $file"
+          done
